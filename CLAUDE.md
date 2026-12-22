@@ -11,7 +11,7 @@ to GitHub Pages by `.github/workflows/pages.yml` on every push to `main`.
   commit as the code they describe. A number in a spec that no longer matches
   the source is a bug.
 - **Keep the pictures current.** After any visual change, regenerate the
-  screenshots and commit them (for 01, 02 and 03: `node tools/screenshots.cjs`,
+  screenshots and commit them (for 01 to 04: `node tools/screenshots.cjs`,
   with the dev server running). They are staged by the script, so they should
   look good, not merely exist: if a staged camera no longer frames its
   subject well, fix the camera in the script.
@@ -20,7 +20,8 @@ to GitHub Pages by `.github/workflows/pages.yml` on every push to `main`.
   For 02: `playtest` against `npm run preview`; see
   `02-backlit-swan/docs/tools.md`. For 03: `node tools/unit.mjs`, then
   `playtest` and `soundtest` against `npm run preview`; see
-  `03-dreamcar/docs/tools.md`). Do not rebuild `dist/` while a test is
+  `03-dreamcar/docs/tools.md`. For 04: the same three; see
+  `04-saltglass/docs/tools.md`). Do not rebuild `dist/` while a test is
   running against the preview.
 - **Say what was not verified.** These demos are developed in headless
   Chromium on software WebGL. Real phones, Safari, device frame rates and real
@@ -145,3 +146,48 @@ to GitHub Pages by `.github/workflows/pages.yml` on every push to `main`.
   dependency). The whole world takes a minute or two to start and to draw on
   software WebGL at full quality: stage stills with `?manual`, test with
   `?q=low`.
+
+## 04-saltglass
+
+- Everything is generated in code, and here that includes what the others take
+  from a library: the renderer, the typeface and the build are the demo's own.
+  No dependencies, no model, texture, font or audio files, and nothing fetched
+  at run time. Keep it that way.
+- It is an original game. The owner's recording of a large, well-known game
+  (kept out of the repository; described in `docs/design.md`, "The film it
+  answers to") is the spec for which views there are, how they are lit and how
+  good they have to look. Nothing of that game's is copied: no names, places,
+  firms, people, story, words, vehicles, weapons, signs, interface artwork,
+  levels or music.
+- A view is done when it holds beside its frame of the film. After changing
+  the light, the air, the materials or the grade, stage the pictures again,
+  look at them, and run `node tools/compare.cjs --write`; the numbers of the
+  film are in `tools/views.json`.
+- Defined once, never copied: the road (`Ring` in `src/game/ring.js`: read by
+  its mesh, by the city along it, the bike, the traffic, the scope and the
+  chart), light and air by the hour (`src/assets/sky.js` and
+  `src/assets/air.js`), what each quality tier draws (`TIERS` in
+  `src/engine/Renderer.js`), the numbers of the game (`src/game/config.js`),
+  and every word in both languages (`src/game/text.js`).
+- The tables of `docs/spec.md` between `<!-- table … -->` marks are written by
+  `node tools/tables.mjs` from the source; run it after changing a number. The
+  unit tests fail when one is stale.
+- Layers: `engine/` knows nothing about cities or bikes; `assets/` builds what
+  is visible and may import `engine/`, never `game/`; `game/` is the evening
+  (rules, story, cameras, people, HUD, sound, flow).
+- No `Math.random` and no clock in `src/` outside the engine's loop and raw
+  input: random numbers come from `rng.fork('name')`. Anything that changes
+  the state of the game, the story's scripts included, belongs in the fixed
+  step (1/120 s): `?manual` with the same steps must be the same picture.
+- Colour is judged in the finished picture. Lamps have the colours of lamps;
+  what is teal about the shade comes from the grade (`grade.mid` in
+  `src/assets/air.js`), not from tinted lamps.
+- All programs exist from the start and nothing is compiled during play. Every
+  pass has a tier (`low`, `medium`, `high`), and nothing may require more than
+  the least WebGL 2 promises plus half-float targets.
+- Nothing may stand in the road or hang low over it; the unit test `clear`
+  looks at every triangle.
+- `tools/build.mjs` understands only the import and export forms this source
+  uses and stops at anything else. Keep to them, or teach it.
+- Dev scripts in `tools/` need Playwright available to Node (not a project
+  dependency). Stage stills with `?manual`, test with `?q=low`.
