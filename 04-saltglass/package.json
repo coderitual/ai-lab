@@ -1,0 +1,17 @@
+{
+  "name": "saltglass",
+  "private": true,
+  "version": "0.1.0",
+  "displayName": "Saltglass",
+  "description": "An evening in a harbour city behind a sea wall: a courier's ride through traffic, a night market, a door on the fourteenth floor and a dry dock hung with glass to shoot at. An original game in code alone, on a WebGL 2 renderer of its own. Keyboard and mouse, gamepad or touch.",
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/serve.mjs . 5200",
+    "build": "node tools/build.mjs",
+    "build:single": "node tools/build.mjs --single",
+    "preview": "node tools/serve.mjs dist 4200",
+    "test": "node tools/unit.mjs && node tools/playtest.cjs && node tools/soundtest.cjs",
+    "test:unit": "node tools/unit.mjs",
+    "screenshots": "node tools/screenshots.cjs"
+  }
+}
